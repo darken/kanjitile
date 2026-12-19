@@ -15,6 +15,9 @@ const router = createRouter({
   // (/kanji/:id). The grid saves its own position in localStorage so it survives closing the app;
   // returning false there stops the router from also scrolling it to the top after it renders.
   scrollRestoration: ({ location }) => !(location.pathname === '/' || location.pathname.startsWith('/kanji/')),
+  // Remember one position per page rather than per history entry, so a page comes back where you
+  // left it however you return: closing the flashcards (a new entry for /review) or the bottom nav.
+  getScrollRestorationKey: (location) => location.pathname,
 })
 
 // Gives you type-safe <Link to="..."> across the app

@@ -8,6 +8,7 @@ import {
   LEARN_AHEAD,
   newCard,
   nextCard,
+  orderAll,
   previewRatings,
   type CardId,
   type DailyQueue,
@@ -32,12 +33,19 @@ function inQueue(queue: DailyQueue, id: CardId) {
   return queue.learning.some((card) => card.id === id) || queue.review.some((card) => card.id === id) || queue.new.includes(id)
 }
 
+/** The first card after `id` in `order` that isn't in today's queue, or undefined at the end. */
+function nextNotDue(queue: DailyQueue, order: CardId[], id: CardId): CardId | undefined {
+  for (let i = order.indexOf(id) + 1; i < order.length; i++) if (!inQueue(queue, order[i])) return order[i]
+  return undefined
+}
+
 /**
  * One study session: which card is up, what each answer would do, and the actions.
  * The queue is rebuilt from the saved data after every answer, so it always matches what's stored.
  *
  * `startId` is shown first (a tile tapped on the review screen). If it isn't due today, it's a
- * preview: answering it doesn't change its schedule.
+ * preview: answering it doesn't change its schedule, and Continue moves on to the next card that
+ * isn't due today, in the review screen's order, so you can browse ahead through the tiles.
  */
 export function useStudySession(startId?: CardId) {
   const srs = useSrs()
@@ -48,8 +56,11 @@ export function useStudySession(startId?: CardId) {
   const [turn, setTurn] = useState(0)
 
   const { settings } = srs
-  const queue = buildQueue({ cards: srs.cards, kanjiCount: kanjiList.length, settings, now, today: countToday(srs.log, now, settings) })
+  const input = { cards: srs.cards, kanjiCount: kanjiList.length, settings, now, today: countToday(srs.log, now, settings) }
+  const queue = buildQueue(input)
   const next = nextCard(queue, now)
+  // Browsing ahead: the session started on a card that isn't due today.
+  const [browsing, setBrowsing] = useState(() => startId !== undefined && !inQueue(queue, startId))
   const current = forced ?? (next.type === 'card' ? next.id : undefined)
   const preview = current !== undefined && !inQueue(queue, current)
 
@@ -90,12 +101,21 @@ export function useStudySession(startId?: CardId) {
     reveal: () => setRevealed(true),
     rate(rating: Rating) {
       if (!current) return
-      if (!preview) answer(current, rating)
-      show(undefined)
+      if (!preview) {
+        answer(current, rating)
+        show(undefined)
+        return
+      }
+      // A preview: go on to the next card that isn't due today, in the order the review screen shows.
+      const following = browsing ? nextNotDue(queue, orderAll(queue, input), current) : undefined
+      if (!following) setBrowsing(false)
+      show(following)
     },
     undo() {
       const id = undoAnswer()
-      if (id) show(id)
+      if (!id) return
+      setBrowsing(false) // back to the real queue after taking back an answer
+      show(id)
     },
     /** Show the next learning card now instead of waiting for it. */
     studyAhead() {
