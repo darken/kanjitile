@@ -1,26 +1,18 @@
-import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
+import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import type { QueryClient } from '@tanstack/react-query'
 import { GlassBackdrop } from '@kanjitile/ui'
-
-const linkClass = 'text-glass-ink/60 hover:text-glass-ink dark:text-glass-paper/60 dark:hover:text-glass-paper'
-const activeClass = 'font-semibold text-glass-ink dark:text-glass-paper'
+import { BottomNav } from '../components/BottomNav'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
     <GlassBackdrop>
-      <nav className="flex gap-4 px-6 py-4">
-        <Link to="/" className={linkClass} activeProps={{ className: activeClass }}>
-          Study
-        </Link>
-        <Link to="/review" className={linkClass} activeProps={{ className: activeClass }}>
-          Review
-        </Link>
-      </nav>
-      <main className="px-6 pb-12">
+      {/* Bottom padding keeps the last row of tiles clear of the floating nav. */}
+      <main className="px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <Outlet />
       </main>
+      <BottomNav />
       <TanStackRouterDevtools />
       <ReactQueryDevtools />
     </GlassBackdrop>

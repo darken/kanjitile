@@ -38,6 +38,7 @@ src/
     review.index.tsx  /review  statistics, settings, and every flashcard in study order
     review.cards.tsx  /review/cards  flashcards (?card=12:k shows that card first)
   components/
+    BottomNav.tsx   the floating Study / Review pill at the bottom, with the count of cards due
     kanji-detail/   the detail page and its parts
     flashcards/     the flashcard screen, its card faces and the study session
     review/         the review screen: statistics, settings, card tiles
