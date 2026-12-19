@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { resetProgress, updateSettings } from '../../data/srs-store'
 import { defaultSettings, type SrsSettings } from '../../srs'
+import { BackupSection } from './BackupSection'
 
 const muted = 'text-glass-ink/60 dark:text-glass-paper/60'
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glass-focus'
@@ -175,6 +176,10 @@ export function SettingsPanel({ settings }: { settings: SrsSettings }) {
             <NumberInput key={field.key} field={field} settings={settings} />
           ))}
         </fieldset>
+
+        <div className="border-t border-glass-ink/10 pt-6 dark:border-glass-paper/12">
+          <BackupSection />
+        </div>
 
         <div className="flex flex-wrap gap-3 border-t border-glass-ink/10 pt-6 dark:border-glass-paper/12">
           <button

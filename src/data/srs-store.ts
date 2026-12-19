@@ -306,15 +306,19 @@ export function exportSrs(): SrsBackup {
 	};
 }
 
+/** Whether data looks like a file from exportSrs(), before asking to replace everything with it. */
+export function isSrsBackup(data: unknown): boolean {
+	const backup = data as Partial<SrsBackup> | null;
+	return typeof backup === 'object' && backup !== null && backup.app === 'kanjitile' && backup.version === 1;
+}
+
 /**
  * Replace everything with a backup from exportSrs(). Throws, changing nothing, if it isn't one.
- * Entries that don't look right are skipped.
+ * Entries that don't look right are skipped. Returns how many cards and answers were kept.
  */
-export async function importSrs(data: unknown): Promise<void> {
-	const backup = data as Partial<SrsBackup> | null;
-	if (typeof backup !== 'object' || backup === null || backup.app !== 'kanjitile' || backup.version !== 1) {
-		throw new Error('This file is not a kanjitile flashcard backup.');
-	}
+export async function importSrs(data: unknown): Promise<{ cards: number; log: number }> {
+	if (!isSrsBackup(data)) throw new Error('This file is not a kanjitile flashcard backup.');
+	const backup = data as Partial<SrsBackup>;
 	const cards = Array.isArray(backup.cards) ? backup.cards.filter(isCardRecord) : [];
 	const log = (Array.isArray(backup.log) ? backup.log.filter(isReviewLog) : []).sort((a, b) => a.time - b.time);
 	const favorites = Array.isArray(backup.favorites) ? backup.favorites.filter(isNumber) : [];
@@ -335,6 +339,7 @@ export async function importSrs(data: unknown): Promise<void> {
 		for (const kanjiId of favorites) favoriteStore.put(true, kanjiId);
 		await done(tx);
 	});
+	return { cards: cards.length, log: log.length };
 }
 
 function subscribe(listener: () => void) {
