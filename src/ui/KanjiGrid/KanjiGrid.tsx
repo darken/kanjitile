@@ -84,6 +84,8 @@ export function KanjiGrid<T extends KanjiItem>({
 	// The item kept at the top of the window when the layout changes: first initialItemId, then wherever scrolling stops.
 	const anchorId = useRef(initialItemId);
 	const focusPending = useRef(false);
+	// The width the anchor was last put back for: only a new width moves the window.
+	const anchoredWidth = useRef(0);
 
 	const layout = useMemo(() => (width > 0 && items.length > 0 ? computeLayout(items, width) : null), [items, width]);
 	const indexById = useMemo(() => new Map(items.map((item, index) => [item.id, index])), [items]);
@@ -99,15 +101,19 @@ export function KanjiGrid<T extends KanjiItem>({
 		return () => observer.disconnect();
 	}, []);
 
-	// New layout (first render, or the width changed the columns): put the anchor item back at the
-	// top, before paint, so the page never shows the wrong place first.
+	// First render, or the width changed the columns: put the anchor item back at the top, before
+	// paint, so the page never shows the wrong place first. When only the items change (a filter),
+	// leave the window where it is: jumping to an item the reader last saw elsewhere is disorienting.
 	useLayoutEffect(() => {
 		const grid = gridRef.current;
 		if (!layout || !grid) return;
-		const anchor = anchorId.current == null ? undefined : indexById.get(anchorId.current);
-		if (anchor != null) scrollToIndex(layout, grid, anchor);
+		if (width !== anchoredWidth.current) {
+			anchoredWidth.current = width;
+			const anchor = anchorId.current == null ? undefined : indexById.get(anchorId.current);
+			if (anchor != null) scrollToIndex(layout, grid, anchor);
+		}
 		setRange((prev) => nextRange(prev, layout, grid, true));
-	}, [layout, indexById]);
+	}, [layout, indexById, width]);
 
 	useEffect(() => {
 		const grid = gridRef.current;
