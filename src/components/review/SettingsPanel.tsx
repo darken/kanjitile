@@ -15,7 +15,7 @@ type NumberKey = {
 type NumberField = { key: NumberKey; label: string; hint: string; unit?: string; percent?: boolean; step?: number }
 
 const daily: NumberField[] = [
-  { key: 'newPerDay', label: 'New kanji per day', hint: 'Each brings its meaning card today and its words card on a later day.' },
+  { key: 'newPerDay', label: 'New kanji per day', hint: 'Each brings its meaning card, then its words card.' },
   { key: 'maxReviewsPerDay', label: 'Most reviews per day', hint: 'Reviews past this wait until tomorrow.' },
 ]
 

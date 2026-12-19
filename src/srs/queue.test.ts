@@ -30,22 +30,23 @@ function input(cards: CardRecord[], overrides: Partial<QueueInput> = {}): QueueI
 }
 
 describe('buildQueue', () => {
-	it('starts with kanji cards in lesson order, up to the daily limit', () => {
-		expect(buildQueue(input([])).new).toEqual(['1:k', '2:k', '3:k']);
+	it('shows each new kanji card then its words card, in lesson order, up to the daily limit', () => {
+		expect(buildQueue(input([])).new).toEqual(['1:k', '1:w', '2:k', '2:w', '3:k', '3:w']);
 	});
 
 	it('takes kanji already started today off the limit', () => {
-		expect(buildQueue(input([], { today: { newKanji: 2, reviews: 0 } })).new).toEqual(['1:k']);
+		expect(buildQueue(input([], { today: { newKanji: 2, reviews: 0 } })).new).toEqual(['1:k', '1:w']);
 	});
 
-	it('brings in a words card the day after its kanji card, outside the limit', () => {
-		const queue = buildQueue(input([review('1:k', 3), review('2:k', 3)]));
-		expect(queue.new).toEqual(['1:w', '2:w', '3:k', '4:k', '5:k']);
+	it("brings in a started kanji's words card at its place, outside the limit", () => {
+		const queue = buildQueue(input([review('1:k', 3), review('3:k', 3)]));
+		expect(queue.new).toEqual(['1:w', '2:k', '2:w', '3:w', '4:k', '4:w', '5:k', '5:w']);
 	});
 
-	it('holds back the other card of a kanji answered today', () => {
-		const answeredToday = { ...review('1:k', 1), lastReview: NOON - MINUTE };
-		expect(buildQueue(input([answeredToday])).new).toEqual(['2:k', '3:k', '4:k']);
+	it('shows the words card right after its kanji card is answered today', () => {
+		const queue = buildQueue(input([learning('1:k', NOON + MINUTE)], { today: { newKanji: 1, reviews: 0 } }));
+		expect(nextCard(queue, NOON)).toEqual({ type: 'card', id: '1:w' });
+		expect(queue.new).toEqual(['1:w', '2:k', '2:w', '3:k', '3:w']);
 	});
 
 	it('shows only one of two sibling reviews due the same day', () => {
@@ -82,7 +83,7 @@ describe('nextCard', () => {
 	});
 
 	it('shows a learning card early when nothing else is left, or waits for it', () => {
-		const empty = { ...settings, newPerDay: 0 };
+		const empty = { ...settings, newPerDay: 0, kinds: { kanji: true, words: false } };
 		const soon = buildQueue(input([learning('1:k', NOON + 15 * MINUTE)], { settings: empty }));
 		expect(nextCard(soon, NOON)).toEqual({ type: 'card', id: '1:k' });
 		const late = buildQueue(input([learning('1:k', NOON + 60 * MINUTE)], { settings: empty }));
@@ -97,7 +98,7 @@ describe('orderAll', () => {
 		const order = orderAll(buildQueue(data), data);
 		expect(order).toHaveLength(12);
 		expect(new Set(order).size).toBe(12);
-		expect(order).toEqual(['2:k', '1:w', '3:w', '4:k', '3:k', '1:k', '2:w', '4:w', '5:k', '5:w', '6:k', '6:w']);
+		expect(order).toEqual(['2:k', '1:w', '2:w', '3:w', '4:k', '4:w', '3:k', '1:k', '5:k', '5:w', '6:k', '6:w']);
 	});
 });
 

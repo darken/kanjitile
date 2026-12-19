@@ -46,7 +46,7 @@ export type ReviewLog = {
 };
 
 export type SrsSettings = {
-	/** New kanji introduced per day. A kanji's second card follows on a later day and doesn't count. */
+	/** New kanji introduced per day. A kanji's words card follows right after its kanji card and doesn't count. */
 	newPerDay: number;
 	/** Most review cards shown per day. */
 	maxReviewsPerDay: number;

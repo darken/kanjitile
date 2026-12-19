@@ -1,14 +1,14 @@
-import { cardId, parseCardId, siblingOf } from './cards';
+import { cardId, parseCardId } from './cards';
 import { dayNumber, dayStart, MINUTE } from './time';
 import type { CardId, CardKind, CardRecord, ReviewLog, SrsSettings } from './types';
 
 // Which cards to study today, and in what order. Recomputed after every answer: it's cheap.
 //
 // Order: learning cards as they come due, then review cards due today, then new cards.
-// New cards follow the kanji order (ids 1..N). The daily limit counts kanji: a kanji's first
-// card is limited, its second card follows on a later day and isn't counted.
-// The two cards of a kanji are never both shown on one day (Anki's "bury siblings"),
-// except while a card is still on its learning steps.
+// New cards follow the lesson order: a kanji's kanji card, then its words card, then the next
+// kanji. The daily limit counts kanji: a kanji's first card is limited, its words card comes
+// right after it and isn't counted. Two reviews of one kanji are never both shown on one day
+// (Anki's "bury siblings"), and a review waits if its kanji's other card is on its learning steps.
 
 export type QueueInput = {
 	/** Every card answered at least once. Cards not here are new. */
@@ -77,9 +77,9 @@ export function buildQueue({ cards, kanjiCount, settings, now, today }: QueueInp
 	const day = dayNumber(now, settings.rolloverHour);
 	const dayEnd = dayStart(day + 1, settings.rolloverHour);
 	const dayBegin = dayStart(day, settings.rolloverHour);
-	const kinds = new Set(enabledKinds(settings));
+	const kinds = enabledKinds(settings);
 	const leading = leadingKind(settings);
-	const enabled = (id: CardId) => kinds.has(parseCardId(id).kind);
+	const enabled = (id: CardId) => kinds.includes(parseCardId(id).kind);
 
 	const learning: CardRecord[] = [];
 	const due: CardRecord[] = [];
@@ -107,27 +107,24 @@ export function buildQueue({ cards, kanjiCount, settings, now, today }: QueueInp
 		review.push(card);
 	}
 
-	// New cards: second cards of kanji started on an earlier day first, then new kanji up to the limit.
-	const followUps: CardId[] = [];
+	// New cards in lesson order: each new kanji card (up to the limit), then its words card.
+	// A words card whose kanji card was answered earlier comes in at its kanji's place, outside the limit.
 	const fresh: CardId[] = [];
 	let newLimit = Math.max(0, settings.newPerDay - today.newKanji);
 	for (let kanjiId = 1; kanjiId <= kanjiCount; kanjiId++) {
-		if (taken.has(kanjiId)) continue;
 		for (const kind of kinds) {
 			const id = cardId(kanjiId, kind);
 			if (cards.has(id)) continue;
-			if (kind === leading) {
-				if (newLimit > 0) {
-					fresh.push(id);
-					newLimit--;
-				}
-			} else if (cards.has(siblingOf(id))) {
-				followUps.push(id); // its kanji card was answered on an earlier day (`taken` excludes today)
-			} else continue;
-			break; // one card per kanji per day
+			if (kind !== leading) {
+				fresh.push(id); // its leading card was answered, or was just queued above
+				continue;
+			}
+			if (newLimit === 0) break; // the kanji isn't started: its words card waits too
+			fresh.push(id);
+			newLimit--;
 		}
 	}
-	return { learning, review, new: [...followUps, ...fresh] };
+	return { learning, review, new: fresh };
 }
 
 /** The card to show now: a learning card that's due, then reviews, then new cards, then learning cards due soon. */
@@ -143,7 +140,7 @@ export function nextCard(queue: DailyQueue, now: number): NextCard {
 
 /**
  * Every studied card in the order it will come up: today's queue, then cards already seen by due date,
- * then cards not seen yet (second cards of started kanji first, then the rest in lesson order).
+ * then cards not seen yet in lesson order (each kanji card, then its words card).
  */
 export function orderAll(queue: DailyQueue, { cards, kanjiCount, settings }: QueueInput): CardId[] {
 	const kinds = enabledKinds(settings);
@@ -155,15 +152,12 @@ export function orderAll(queue: DailyQueue, { cards, kanjiCount, settings }: Que
 		.sort((a, b) => a.due - b.due || compareCardIds(a.id, b.id))
 		.map((card) => card.id);
 
-	const followUps: CardId[] = [];
 	const unseen: CardId[] = [];
 	for (let kanjiId = 1; kanjiId <= kanjiCount; kanjiId++) {
 		for (const kind of kinds) {
 			const id = cardId(kanjiId, kind);
-			if (cards.has(id) || listed.has(id)) continue;
-			const started = cards.has(siblingOf(id)) || listed.has(siblingOf(id));
-			(started ? followUps : unseen).push(id);
+			if (!cards.has(id) && !listed.has(id)) unseen.push(id);
 		}
 	}
-	return [...today, ...upcoming, ...followUps, ...unseen];
+	return [...today, ...upcoming, ...unseen];
 }
