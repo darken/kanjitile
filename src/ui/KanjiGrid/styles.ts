@@ -45,3 +45,11 @@ export const kanjiBig = 'text-white dark:text-glass-ink';
 export const numberBase = 'pointer-events-none absolute font-sans leading-none font-medium tabular-nums';
 export const numberSmall = 'top-[9%] left-[11%] text-[11px] text-glass-ink/60 dark:text-glass-paper/60';
 export const numberBig = 'top-[7%] left-[8%] text-xs text-white/70 dark:text-glass-ink/60';
+
+/** The badge sits in the top-right corner, mirroring the number. */
+export const badgeBase = 'pointer-events-none absolute font-kanji leading-none';
+export const badgeSmall = 'top-[9%] right-[11%] text-[11px] text-glass-ink/60 dark:text-glass-paper/60';
+export const badgeBig = 'top-[7%] right-[8%] text-xs text-white/70 dark:text-glass-ink/60';
+
+/** A state dot, centered under the kanji. Its color comes from the item. */
+export const dotBase = 'pointer-events-none absolute bottom-[9%] left-1/2 size-1.5 -translate-x-1/2 rounded-full';

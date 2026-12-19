@@ -1,6 +1,10 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import { press, release, tilt } from './tilt';
 import {
+	badgeBase,
+	badgeBig,
+	badgeSmall,
+	dotBase,
 	kanjiBase,
 	kanjiBig,
 	kanjiSmall,
@@ -31,10 +35,11 @@ function KanjiTileImpl<T extends KanjiItem>({
 	onFocus
 }: KanjiTileProps<T>) {
 	const big = !!item.lessonStart;
+	const label = item.label ?? item.id;
 	return (
 		<button
 			type="button"
-			aria-label={`${item.id} ${item.kanji}`}
+			aria-label={`${label} ${item.kanji}${item.description ? `, ${item.description}` : ''}`}
 			data-id={item.id}
 			data-big={big || undefined}
 			className={`${tileBase} ${big ? tileBig : tileSmall}`}
@@ -48,8 +53,10 @@ function KanjiTileImpl<T extends KanjiItem>({
 			onPointerLeave={release}
 			onPointerCancel={release}
 		>
-			<span className={`${numberBase} ${big ? numberBig : numberSmall}`}>{item.id}</span>
+			<span className={`${numberBase} ${big ? numberBig : numberSmall}`}>{label}</span>
+			{item.badge && <span className={`${badgeBase} ${big ? badgeBig : badgeSmall}`}>{item.badge}</span>}
 			<span className={`${kanjiBase} ${big ? kanjiBig : kanjiSmall}`}>{item.kanji}</span>
+			{item.dot && <span className={dotBase} style={{ backgroundColor: item.dot }} />}
 		</button>
 	);
 }

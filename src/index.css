@@ -10,3 +10,18 @@
 	/* English keywords */
 	--font-keyword: 'Iowan Old Style', 'Charter', Georgia, serif;
 }
+
+/* Card stages on the review screen: new, learning, young and mature. Colors checked for color
+   blindness on the light and dark backdrops; the legend always names them too. */
+@theme {
+	--color-stage-new: #257de0;
+	--color-stage-learning: #f47230;
+	--color-stage-young: #00b894;
+	--color-stage-mature: #f2a600;
+}
+[data-theme='dark'] {
+	--color-stage-new: #338ced;
+	--color-stage-learning: #e76624;
+	--color-stage-young: #00a888;
+	--color-stage-mature: #d28e05;
+}

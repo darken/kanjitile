@@ -93,12 +93,20 @@ export function StepButton({ direction, item, onClick }: { direction: 'prev' | '
   )
 }
 
-export function CloseButton({ onClose, className = '' }: { onClose: () => void; className?: string }) {
+export function CloseButton({
+  onClose,
+  className = '',
+  label = 'Close and go back to the grid',
+}: {
+  onClose: () => void
+  className?: string
+  label?: string
+}) {
   return (
     <button
       type="button"
       onClick={onClose}
-      aria-label="Close and go back to the grid"
+      aria-label={label}
       className={`flex size-11 items-center justify-center rounded-full bg-white/55 text-glass-ink shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_4px_14px_rgba(0,0,0,.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_4px_14px_rgba(0,0,0,.4)] transition-colors hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glass-focus dark:bg-white/8 dark:text-glass-paper ${className}`}
     >
       <Icon name="close" />

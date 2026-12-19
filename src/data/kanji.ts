@@ -37,3 +37,8 @@ export function kanjiQuery(id: number) {
 		staleTime: Infinity
 	});
 }
+
+/** React Query options for every full entry, for pages that show many kanji (such as flashcards). */
+export function allKanjiQuery() {
+	return queryOptions({ queryKey: ['kanji', 'all'], queryFn: loadAllKanji, staleTime: Infinity });
+}

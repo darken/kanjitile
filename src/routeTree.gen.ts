@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as GridRouteImport } from './routes/_grid'
 import { Route as GridIndexRouteImport } from './routes/_grid.index'
+import { Route as ReviewIndexRouteImport } from './routes/review.index'
+import { Route as ReviewCardsRouteImport } from './routes/review.cards'
 import { Route as StudySplatRouteImport } from './routes/study.$'
 import { Route as GridKanjiIdRouteImport } from './routes/_grid.kanji.$id'
 
@@ -22,6 +24,16 @@ const GridIndexRoute = GridIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => GridRoute,
+} as any)
+const ReviewIndexRoute = ReviewIndexRouteImport.update({
+  id: '/review/',
+  path: '/review/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewCardsRoute = ReviewCardsRouteImport.update({
+  id: '/review/cards',
+  path: '/review/cards',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const StudySplatRoute = StudySplatRouteImport.update({
   id: '/study/$',
@@ -36,32 +48,47 @@ const GridKanjiIdRoute = GridKanjiIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof GridIndexRoute
+  '/review/cards': typeof ReviewCardsRoute
   '/study/$': typeof StudySplatRoute
+  '/review/': typeof ReviewIndexRoute
   '/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRoutesByTo {
+  '/review/cards': typeof ReviewCardsRoute
   '/study/$': typeof StudySplatRoute
   '/': typeof GridIndexRoute
+  '/review': typeof ReviewIndexRoute
   '/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_grid': typeof GridRouteWithChildren
+  '/review/cards': typeof ReviewCardsRoute
   '/study/$': typeof StudySplatRoute
   '/_grid/': typeof GridIndexRoute
+  '/review/': typeof ReviewIndexRoute
   '/_grid/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/study/$' | '/kanji/$id'
+  fullPaths: '/' | '/review/cards' | '/study/$' | '/review/' | '/kanji/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/study/$' | '/' | '/kanji/$id'
-  id: '__root__' | '/_grid' | '/study/$' | '/_grid/' | '/_grid/kanji/$id'
+  to: '/review/cards' | '/study/$' | '/' | '/review' | '/kanji/$id'
+  id:
+    | '__root__'
+    | '/_grid'
+    | '/review/cards'
+    | '/study/$'
+    | '/_grid/'
+    | '/review/'
+    | '/_grid/kanji/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   GridRoute: typeof GridRouteWithChildren
+  ReviewCardsRoute: typeof ReviewCardsRoute
   StudySplatRoute: typeof StudySplatRoute
+  ReviewIndexRoute: typeof ReviewIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -79,6 +106,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof GridIndexRouteImport
       parentRoute: typeof GridRoute
+    }
+    '/review/': {
+      id: '/review/'
+      path: '/review'
+      fullPath: '/review/'
+      preLoaderRoute: typeof ReviewIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review/cards': {
+      id: '/review/cards'
+      path: '/review/cards'
+      fullPath: '/review/cards'
+      preLoaderRoute: typeof ReviewCardsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/study/$': {
       id: '/study/$'
@@ -111,7 +152,9 @@ const GridRouteWithChildren = GridRoute._addFileChildren(GridRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   GridRoute: GridRouteWithChildren,
+  ReviewCardsRoute: ReviewCardsRoute,
   StudySplatRoute: StudySplatRoute,
+  ReviewIndexRoute: ReviewIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -22,6 +22,12 @@
 	--color-glass-paper: #f5f5f7;
 	--color-glass-focus: #0a84ff;
 
+	/* Tones for feedback, such as a flashcard's swipe labels */
+	--color-glass-danger: #ff453a;
+	--color-glass-warning: #ff9f0a;
+	--color-glass-success: #30b84d;
+	--color-glass-info: #0a84ff;
+
 	--color-glass-backdrop: #eeeef0;
 	--color-glass-backdrop-dark: #0b0b0d;
 	--color-glass-blob: #d4d4d8;

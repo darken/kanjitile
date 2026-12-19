@@ -23,6 +23,7 @@ pnpm dev
 | `pnpm build` | Type-check, then build to `dist/` |
 | `pnpm preview` | Serve the built `dist/` |
 | `pnpm lint` | Run oxlint |
+| `pnpm test` | Run the unit tests (Vitest) |
 
 ## Project structure
 
@@ -34,16 +35,23 @@ src/
     _grid.index.tsx /       the grid on its own
     _grid.kanji.$id.tsx  /kanji/:id  a kanji's details, opened over the grid
     study.$.tsx     /study, /study/:id  old addresses, redirected to / and /kanji/:id
+    review.index.tsx  /review  statistics, settings, and every flashcard in study order
+    review.cards.tsx  /review/cards  flashcards (?card=12:k shows that card first)
   components/
     kanji-detail/   the detail page and its parts
+    flashcards/     the flashcard screen, its card faces and the study session
+    review/         the review screen: statistics, settings, card tiles
   ui/               UI component library, imported as '@kanjitile/ui'
     index.ts        its public API
     theme.css       Tailwind theme: kanji font, colors, dark mode
     KanjiGrid/      KanjiGrid, KanjiTile, and layout.ts (where each tile goes)
     GlassBackdrop/  the blurred background shapes behind the tiles
+    Flashcard/      a card that turns over on tap and swipes away in four directions
+  srs/              flashcard scheduling (Anki-style SM-2) and the daily queue; plain TypeScript, unit-tested
   data/
     kanji.json      the kanji data
     kanji.ts        kanjiList for the grid; loadAllKanji() and getKanji(id) for full entries
+    srs-store.ts    flashcard progress, favorites and settings, saved in IndexedDB and localStorage
   types.ts          KanjiEntry
   virtual-modules.d.ts  types for modules generated in vite.config.ts
   index.css         Tailwind + the UI theme
@@ -134,3 +142,18 @@ Example words were picked from Jiten's frequency list, with meanings from [JMdic
 The grid doesn't load this file. A small Vite plugin in `vite.config.ts` builds `virtual:kanji-index` from it at build time: just the characters in id order, about 13 KB. The build fails if the ids ever stop running 1..N in order. `kanjiList` in `src/data/kanji.ts` turns that index into grid items.
 
 The full entries load only when something calls `loadAllKanji()` or `getKanji(id)`. They are a separate download (about 780 KB, 250 KB gzipped), fetched the first time and cached after that.
+
+### Flashcards
+
+`/review/cards` shows one card at a time. Each kanji has two cards: the kanji, asking for its meaning and readings, and its example words, asking for their readings and meanings. Tap the card (or press Space) to turn it over, then answer as in Anki:
+
+| Answer | Swipe | Key |
+|---|---|---|
+| Again | left | 1 or ← |
+| Hard | down | 2 or ↓ |
+| Good | right | 3, → or Space |
+| Easy | up | 4 or ↑ |
+
+Z undoes the last answer, F stars the kanji, Escape closes and returns to `/review`.
+
+`/review` shows today's numbers (cards due, new cards, streak, 30-day retention), the cards by stage (new, learning, young, mature), and how many come back each day this week. Below are the study settings (new kanji per day, review limit, learning steps, intervals, when the day starts, which card kinds to study) and every card as a tile, in the order the flashcards will show them: today's, then started cards by due date, then the rest in lesson order. 字 marks a meaning card, 語 a words card, ★ a favorite, and the dot the card's stage. Tapping a tile opens the flashcards at that card; one that isn't due yet is only a preview. The buttons under the card show when each answer brings the card back. Scheduling follows Anki's SM-2 (`src/srs/`), and progress is saved in the browser's IndexedDB (`src/data/srs-store.ts`).

@@ -14,6 +14,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         <Link to="/" className={linkClass} activeProps={{ className: activeClass }}>
           Study
         </Link>
+        <Link to="/review" className={linkClass} activeProps={{ className: activeClass }}>
+          Review
+        </Link>
       </nav>
       <main className="px-6 pb-12">
         <Outlet />

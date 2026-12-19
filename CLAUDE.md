@@ -8,7 +8,8 @@ Kanji grid app: React 19 + React Compiler, Vite 8, TypeScript 7, TanStack Router
 - `pnpm dev`: dev server on http://localhost:5173
 - `pnpm lint`: oxlint
 - `pnpm build`: `tsc -b`, then `vite build`. This is the type check.
-- Before calling a change done, run `pnpm lint && pnpm build`. No test suite exists yet.
+- `pnpm test`: Vitest, for plain TypeScript only (`src/**/*.test.ts`, config in `vitest.config.ts`).
+- Before calling a change done, run `pnpm lint && pnpm build && pnpm test`.
 
 ## Rules
 
@@ -43,6 +44,8 @@ Kanji grid app: React 19 + React Compiler, Vite 8, TypeScript 7, TanStack Router
 - Never import `kanji.json` statically: it is about 790 KB. The grid uses `kanjiList`, which comes from `virtual:kanji-index`, a characters-only index (~13 KB) that a plugin in `vite.config.ts` builds from the JSON. Get full entries with the async `loadAllKanji()` / `getKanji(id)`, which download the JSON once, on demand. For React components, wrap them in a React Query `queryOptions` with `staleTime: Infinity`.
 - Ids are 1..2200 with no gaps, in order: id n is at position n - 1. The plugin fails the build if that ever stops being true.
 - Don't hand-edit `kanji.json` without being asked.
+- `src/srs` is the flashcard scheduler (Anki-style SM-2) and daily queue: pure functions with no React, DOM, storage or `src/data` imports, so they stay unit-tested. Each kanji has two cards, `${id}:k` and `${id}:w`. On the review screen their tiles get grid ids 2n − 1 and 2n (ids must be unique in a `KanjiGrid`), with n shown through `label`.
+- Flashcard progress lives in IndexedDB (`kanjitile-srs`) and settings in localStorage, through `src/data/srs-store.ts`. Components read it with `useSrs()` after the route loader awaits `loadSrs()`. Change it only through the store's functions, so memory, IndexedDB and other tabs stay in step.
 
 ## Code style
 
