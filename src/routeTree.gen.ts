@@ -9,94 +9,109 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as StudyRouteImport } from './routes/study'
-import { Route as StudyIdRouteImport } from './routes/study.$id'
+import { Route as GridRouteImport } from './routes/_grid'
+import { Route as GridIndexRouteImport } from './routes/_grid.index'
+import { Route as StudySplatRouteImport } from './routes/study.$'
+import { Route as GridKanjiIdRouteImport } from './routes/_grid.kanji.$id'
 
-const IndexRoute = IndexRouteImport.update({
+const GridRoute = GridRouteImport.update({
+  id: '/_grid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GridIndexRoute = GridIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => GridRoute,
+} as any)
+const StudySplatRoute = StudySplatRouteImport.update({
+  id: '/study/$',
+  path: '/study/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StudyRoute = StudyRouteImport.update({
-  id: '/study',
-  path: '/study',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudyIdRoute = StudyIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => StudyRoute,
+const GridKanjiIdRoute = GridKanjiIdRouteImport.update({
+  id: '/kanji/$id',
+  path: '/kanji/$id',
+  getParentRoute: () => GridRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/study': typeof StudyRouteWithChildren
-  '/study/$id': typeof StudyIdRoute
+  '/': typeof GridIndexRoute
+  '/study/$': typeof StudySplatRoute
+  '/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/study': typeof StudyRouteWithChildren
-  '/study/$id': typeof StudyIdRoute
+  '/study/$': typeof StudySplatRoute
+  '/': typeof GridIndexRoute
+  '/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/study': typeof StudyRouteWithChildren
-  '/study/$id': typeof StudyIdRoute
+  '/_grid': typeof GridRouteWithChildren
+  '/study/$': typeof StudySplatRoute
+  '/_grid/': typeof GridIndexRoute
+  '/_grid/kanji/$id': typeof GridKanjiIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/study' | '/study/$id'
+  fullPaths: '/' | '/study/$' | '/kanji/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/study' | '/study/$id'
-  id: '__root__' | '/' | '/study' | '/study/$id'
+  to: '/study/$' | '/' | '/kanji/$id'
+  id: '__root__' | '/_grid' | '/study/$' | '/_grid/' | '/_grid/kanji/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  StudyRoute: typeof StudyRouteWithChildren
+  GridRoute: typeof GridRouteWithChildren
+  StudySplatRoute: typeof StudySplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_grid': {
+      id: '/_grid'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof GridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_grid/': {
+      id: '/_grid/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof GridIndexRouteImport
+      parentRoute: typeof GridRoute
+    }
+    '/study/$': {
+      id: '/study/$'
+      path: '/study/$'
+      fullPath: '/study/$'
+      preLoaderRoute: typeof StudySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/study': {
-      id: '/study'
-      path: '/study'
-      fullPath: '/study'
-      preLoaderRoute: typeof StudyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/study/$id': {
-      id: '/study/$id'
-      path: '/$id'
-      fullPath: '/study/$id'
-      preLoaderRoute: typeof StudyIdRouteImport
-      parentRoute: typeof StudyRoute
+    '/_grid/kanji/$id': {
+      id: '/_grid/kanji/$id'
+      path: '/kanji/$id'
+      fullPath: '/kanji/$id'
+      preLoaderRoute: typeof GridKanjiIdRouteImport
+      parentRoute: typeof GridRoute
     }
   }
 }
 
-interface StudyRouteChildren {
-  StudyIdRoute: typeof StudyIdRoute
+interface GridRouteChildren {
+  GridIndexRoute: typeof GridIndexRoute
+  GridKanjiIdRoute: typeof GridKanjiIdRoute
 }
 
-const StudyRouteChildren: StudyRouteChildren = {
-  StudyIdRoute: StudyIdRoute,
+const GridRouteChildren: GridRouteChildren = {
+  GridIndexRoute: GridIndexRoute,
+  GridKanjiIdRoute: GridKanjiIdRoute,
 }
 
-const StudyRouteWithChildren = StudyRoute._addFileChildren(StudyRouteChildren)
+const GridRouteWithChildren = GridRoute._addFileChildren(GridRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  StudyRoute: StudyRouteWithChildren,
+  GridRoute: GridRouteWithChildren,
+  StudySplatRoute: StudySplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,7 @@
 {
   "name": "kanjitile",
   "short_name": "kanjitile",
-  "start_url": "/study",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#eeeef0",

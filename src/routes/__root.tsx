@@ -11,7 +11,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: () => (
     <GlassBackdrop>
       <nav className="flex gap-4 px-6 py-4">
-        <Link to="/study" className={linkClass} activeProps={{ className: activeClass }}>
+        <Link to="/" className={linkClass} activeProps={{ className: activeClass }}>
           Study
         </Link>
       </nav>

@@ -2,11 +2,11 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { KanjiDetail } from '../components/kanji-detail/KanjiDetail'
 import { kanjiList } from '../data/kanji'
 
-// A kanji's detail page, opened over the grid (this route renders inside study.tsx's <Outlet />).
-export const Route = createFileRoute('/study/$id')({
+// A kanji's detail page, opened over the grid (this route renders inside _grid.tsx's <Outlet />).
+export const Route = createFileRoute('/_grid/kanji/$id')({
   beforeLoad: ({ params }) => {
     const id = Number(params.id)
-    if (!Number.isInteger(id) || id < 1 || id > kanjiList.length) throw redirect({ to: '/study' })
+    if (!Number.isInteger(id) || id < 1 || id > kanjiList.length) throw redirect({ to: '/' })
   },
   component: Detail,
 })

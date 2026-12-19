@@ -30,9 +30,10 @@ pnpm dev
 src/
   routes/           pages; each file becomes a route
     __root.tsx      layout for every page: glass backdrop, nav, devtools
-    index.tsx       /       redirects to /study
-    study.tsx       /study  the kanji grid; remembers where you were
-    study.$id.tsx   /study/:id  a kanji's details, opened over the grid
+    _grid.tsx       the kanji grid (a pathless layout); remembers where you were
+    _grid.index.tsx /       the grid on its own
+    _grid.kanji.$id.tsx  /kanji/:id  a kanji's details, opened over the grid
+    study.$.tsx     /study, /study/:id  old addresses, redirected to / and /kanji/:id
   components/
     kanji-detail/   the detail page and its parts
   ui/               UI component library, imported as '@kanjitile/ui'
@@ -58,25 +59,25 @@ public/
 
 ### Routes
 
-Every file in `src/routes/` becomes a page. For example, `src/routes/kanji/$id.tsx` would serve `/kanji/:id`. The router plugin regenerates `src/routeTree.gen.ts` while `pnpm dev` or `pnpm build` runs.
+Every file in `src/routes/` becomes a page. A leading `_` makes a pathless layout: `_grid.tsx` adds no path of its own, so `_grid.index.tsx` serves `/` and `_grid.kanji.$id.tsx` serves `/kanji/:id`, both rendered inside the grid's `<Outlet />`. The router plugin regenerates `src/routeTree.gen.ts` while `pnpm dev` or `pnpm build` runs.
 
 ### Study position
 
-`/study` remembers where you were, even after the app is closed. When scrolling stops, the grid reports the kanji at the top of the window, and the page saves its id in `localStorage` (`kanjitile:study:top-id`). On the next visit, the grid scrolls that kanji's row back to the top before the first paint.
+The grid remembers where you were, even after the app is closed. When scrolling stops, the grid reports the kanji at the top of the window, and the page saves its id in `localStorage` (`kanjitile:study:top-id`). On the next visit, the grid scrolls that kanji's row back to the top before the first paint.
 
 The app saves a kanji id rather than a pixel offset, because the number of columns depends on the window width. For the same reason, when the grid's width changes, it puts the same kanji back at the top.
 
-The router's own scroll restoration (`scrollRestoration` in `src/main.tsx`) handles back and forward on every other page. It is turned off for `/study`, because otherwise it would scroll the grid back to the top after rendering.
+The router's own scroll restoration (`scrollRestoration` in `src/main.tsx`) handles back and forward on every other page. It is turned off for `/` and `/kanji/:id`, because otherwise it would scroll the grid back to the top after rendering.
 
 ### Kanji details
 
-Tapping a tile (or pressing Enter on it) opens `/study/:id` over the grid. The page is a modal `<dialog>`: the grid stays mounted underneath, so its scroll position is untouched. Escape, the close button, or clicking outside the page returns to the grid, with focus back on the tile. The left and right arrow keys step through the kanji in order. Stepping replaces the history entry, so Back returns to the grid.
+Tapping a tile (or pressing Enter on it) opens `/kanji/:id` over the grid. The page is a modal `<dialog>`: the grid stays mounted underneath, so its scroll position is untouched. Escape, the close button, or clicking outside the page returns to the grid, with focus back on the tile. The focus ring only shows there after a keyboard close; the dialog itself takes focus on open, so the arrow keys don't light up the close button. The left and right arrow keys step through the kanji in order. Stepping replaces the history entry, so Back returns to the grid.
 
 The page shows the kanji large in the textbook typeface (教科書体), on a tile with its number in the corner like the grid's tiles, and the same kanji in textbook, serif and sans below it. Beside it are the keyword, the components it's made of, the readings (音 and 訓, with okurigana in a lighter weight) and example words with furigana. On narrower windows the words move below, and on phones everything stacks in one column.
 
 The typefaces (YuKyokasho, Hiragino Mincho, Iowan Old Style) ship with macOS. Other systems fall back to a default serif or sans.
 
-The Study page fetches the full kanji data while the browser is idle, so details usually show at once.
+The grid fetches the full kanji data while the browser is idle, so details usually show at once.
 
 ### The UI library
 

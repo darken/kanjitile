@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { KanjiGrid, type KanjiItem } from '@kanjitile/ui'
 import { kanjiList, loadAllKanji } from '../data/kanji'
 
-export const Route = createFileRoute('/study')({ component: Study })
+// The kanji grid. A pathless layout: it renders at / (_grid.index.tsx) and stays mounted under a
+// kanji's details (/kanji/$id, _grid.kanji.$id.tsx), which open over it in its <Outlet />.
+export const Route = createFileRoute('/_grid')({ component: Study })
 
 // The kanji at the top of the window when the user last stopped scrolling.
 // Kept in localStorage so it survives closing the app, not just the tab session.
@@ -36,12 +38,12 @@ function Study() {
     idle(() => void loadAllKanji())
   }, [])
 
-  const open = (item: KanjiItem) => navigate({ to: '/study/$id', params: { id: String(item.id) } })
+  const open = (item: KanjiItem) => navigate({ to: '/kanji/$id', params: { id: String(item.id) } })
 
   return (
     <>
       <KanjiGrid items={kanjiList} initialItemId={initialItemId} onTopItemChange={savePosition} onSelect={open} />
-      {/* The kanji detail page, when one is open (routes/study.$id.tsx) */}
+      {/* The kanji detail page, when one is open (routes/_grid.kanji.$id.tsx) */}
       <Outlet />
     </>
   )
