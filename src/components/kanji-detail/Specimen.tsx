@@ -20,8 +20,9 @@ export function Specimen({ item, entry, error, prev, next, onPrev, onNext, onClo
   const builtFrom = entry && componentsText(entry.components)
 
   return (
-    <div className="mx-auto min-h-full max-w-6xl px-5 pt-20 pb-16 sm:px-10">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto min-h-full max-w-6xl px-5 pb-16 sm:px-10">
+      {/* Pinned, so Close and prev/next stay in reach while you scroll. The fade lets content slide under it. */}
+      <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-linear-to-b from-glass-backdrop from-70% to-glass-backdrop/0 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-6 sm:-mx-10 sm:px-10 sm:pt-8 dark:from-glass-backdrop-dark dark:to-glass-backdrop-dark/0">
         <CloseButton onClose={onClose} />
         <div className="flex gap-2">
           <StepButton direction="prev" item={prev} onClick={onPrev} />
@@ -35,7 +36,7 @@ export function Specimen({ item, entry, error, prev, next, onPrev, onNext, onClo
         where their meanings have room.
         From 768px: the words move up under the facts, beside the tile.
       */}
-      <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-[auto_1fr] md:gap-x-16">
+      <div className="mt-2 grid gap-x-8 gap-y-10 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-[auto_1fr] md:gap-x-16">
         {/* Capped so the tile never outgrows the screen; 60dvh keeps it and the typeface row in view on short windows. */}
         <figure className="mx-auto w-full max-w-[min(28rem,60dvh)] sm:mx-0 md:row-span-2">
           <div className="@container relative aspect-square rounded-[44px] bg-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,.9),inset_0_0_0_1px_rgba(255,255,255,.5),0_20px_50px_rgba(0,0,0,.07)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,.16),inset_0_0_0_1px_rgba(255,255,255,.07),0_20px_50px_rgba(0,0,0,.5)] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[88px] dark:bg-white/6">
