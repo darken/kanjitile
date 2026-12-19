@@ -51,6 +51,7 @@ function toItem(id: CardId, card: CardRecord | undefined, favorite: boolean, sho
     kanji: kanjiList[kanjiId - 1].kanji,
     label: kanjiId,
     badge,
+    badgeStrong: kind === 'kanji', // 字 in full ink, 語 muted, so the two kinds read apart at a glance
     dot: showDot ? stageColor[stage] : undefined,
     description: [kind === 'words' ? 'words card' : 'meaning card', stageName[stage].toLowerCase(), favorite ? 'favorite' : '']
       .filter(Boolean)

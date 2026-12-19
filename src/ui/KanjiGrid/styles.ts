@@ -48,8 +48,13 @@ export const numberBig = 'top-[7%] left-[8%] text-xs text-white/70 dark:text-gla
 
 /** The badge sits in the top-right corner, mirroring the number. */
 export const badgeBase = 'pointer-events-none absolute font-kanji leading-none';
-export const badgeSmall = 'top-[9%] right-[11%] text-[11px] text-glass-ink/60 dark:text-glass-paper/60';
-export const badgeBig = 'top-[7%] right-[8%] text-xs text-white/70 dark:text-glass-ink/60';
+export const badgeSmall = 'top-[9%] right-[11%] text-[11px]';
+export const badgeBig = 'top-[7%] right-[8%] text-xs';
+/** Badge ink: muted by default, full ink with `badgeStrong`. */
+export const badgeSmallMuted = 'text-glass-ink/60 dark:text-glass-paper/60';
+export const badgeSmallStrong = 'text-glass-ink dark:text-glass-paper';
+export const badgeBigMuted = 'text-white/70 dark:text-glass-ink/60';
+export const badgeBigStrong = 'text-white dark:text-glass-ink';
 
 /** A state dot, centered under the kanji. Its color comes from the item. */
 export const dotBase = 'pointer-events-none absolute bottom-[9%] left-1/2 size-1.5 -translate-x-1/2 rounded-full';

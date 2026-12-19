@@ -3,7 +3,11 @@ import { press, release, tilt } from './tilt';
 import {
 	badgeBase,
 	badgeBig,
+	badgeBigMuted,
+	badgeBigStrong,
 	badgeSmall,
+	badgeSmallMuted,
+	badgeSmallStrong,
 	dotBase,
 	kanjiBase,
 	kanjiBig,
@@ -54,7 +58,15 @@ function KanjiTileImpl<T extends KanjiItem>({
 			onPointerCancel={release}
 		>
 			<span className={`${numberBase} ${big ? numberBig : numberSmall}`}>{label}</span>
-			{item.badge && <span className={`${badgeBase} ${big ? badgeBig : badgeSmall}`}>{item.badge}</span>}
+			{item.badge && (
+				<span
+					className={`${badgeBase} ${big ? badgeBig : badgeSmall} ${
+						big ? (item.badgeStrong ? badgeBigStrong : badgeBigMuted) : item.badgeStrong ? badgeSmallStrong : badgeSmallMuted
+					}`}
+				>
+					{item.badge}
+				</span>
+			)}
 			<span className={`${kanjiBase} ${big ? kanjiBig : kanjiSmall}`}>{item.kanji}</span>
 			{item.dot && <span className={dotBase} style={{ backgroundColor: item.dot }} />}
 		</button>
