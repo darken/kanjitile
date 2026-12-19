@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import './ui/theme.css';
+
+/* App typefaces for the kanji detail page. These ship with macOS; other systems fall back. */
+@theme {
+	/* Textbook form (教科書体): the shapes taught for handwriting */
+	--font-textbook: 'YuKyokasho Yoko', 'YuKyokasho', 'Klee', 'Hiragino Mincho ProN', serif;
+	/* Print serif (明朝体) */
+	--font-mincho: 'Hiragino Mincho ProN', 'YuMincho', serif;
+	/* English keywords */
+	--font-keyword: 'Iowan Old Style', 'Charter', Georgia, serif;
+}

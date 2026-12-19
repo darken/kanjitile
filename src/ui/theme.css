@@ -1,0 +1,33 @@
+/*
+ * Theme for @kanjitile/ui. Import it after Tailwind in the app's CSS:
+ *   @import 'tailwindcss';
+ *   @import '<path to ui>/theme.css';
+ * It does not import Tailwind itself, so the app loads Tailwind only once.
+ */
+
+/* Let the app's Tailwind find the class names used in this library's files
+   (needed once the library lives in node_modules, which Tailwind skips). */
+@source './';
+
+/* Dark mode follows a data-theme="dark" attribute on any ancestor (for example <html>).
+   This applies to the whole app. To follow the OS setting instead, delete this line:
+   Tailwind's default `dark:` uses prefers-color-scheme. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Tokens. Override any of these in the app's own @theme block to restyle the components. */
+@theme {
+	--font-kanji: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+
+	--color-glass-ink: #1d1d1f;
+	--color-glass-paper: #f5f5f7;
+	--color-glass-focus: #0a84ff;
+
+	--color-glass-backdrop: #eeeef0;
+	--color-glass-backdrop-dark: #0b0b0d;
+	--color-glass-blob: #d4d4d8;
+	--color-glass-blob-dark: #2a2a2e;
+	--color-glass-blob-soft: #dcdcdf;
+	--color-glass-blob-soft-dark: #232326;
+	--color-glass-blob-light: #ffffff;
+	--color-glass-blob-light-dark: #38383c;
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "**/ui/*",
+              "**/ui/**"
+            ],
+            "message": "Import the UI library through its public API: '@kanjitile/ui'."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/ui/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "../../**",
+                  "@kanjitile/*",
+                  "@tanstack/*"
+                ],
+                "message": "src/ui is a standalone library: import only React and files inside src/ui."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/ui/*.ts",
+        "src/ui/*.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "../**",
+                  "@kanjitile/*",
+                  "@tanstack/*"
+                ],
+                "message": "src/ui is a standalone library: import only React and files inside src/ui."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
