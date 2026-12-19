@@ -166,7 +166,9 @@ export function FlashcardSession({ startId }: { startId?: CardId }) {
             )}
           </main>
 
-          <footer className="mx-auto w-full max-w-md px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8">
+          {/* A fixed height for the tallest state (the not-due note and Continue), with the buttons at
+              the bottom, so revealing the answer doesn't resize the card's space and shift the card. */}
+          <footer className="mx-auto flex min-h-[calc(5.25rem+max(1.25rem,env(safe-area-inset-bottom)))] w-full max-w-md flex-col justify-end px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:min-h-[calc(5.25rem+2rem)] sm:pb-8">
             {session.current && !session.revealed && (
               <button type="button" onClick={session.reveal} className={`${pill} h-14 w-full rounded-full text-lg font-semibold`}>
                 Show answer
@@ -174,7 +176,7 @@ export function FlashcardSession({ startId }: { startId?: CardId }) {
             )}
             {session.current && session.revealed && session.preview && (
               <div className="space-y-2 text-center">
-                <p className={`text-sm ${muted}`}>Not due yet: this answer won't change when it comes back.</p>
+                <p className={`text-sm ${muted}`}>Not due yet: its schedule won't change.</p>
                 <button type="button" onClick={() => pick('good')} className={`${pill} h-14 w-full rounded-full text-lg font-semibold`}>
                   Continue
                 </button>
