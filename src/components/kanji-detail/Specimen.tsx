@@ -46,7 +46,7 @@ export function Specimen({ item, entry, error, prev, next, onPrev, onNext, onClo
               {item.id}
             </span>
             <span lang="ja" className="absolute inset-0 flex items-center justify-center font-textbook text-[74cqw] leading-none">
-              {item.kanji}
+              <a target="_blank" href={`https://jisho.org/search/${item.kanji}%20%23kanji`}>{item.kanji}</a>
             </span>
           </div>
           <figcaption className="mt-6 grid grid-cols-3 text-center">
@@ -63,7 +63,7 @@ export function Specimen({ item, entry, error, prev, next, onPrev, onNext, onClo
 
         <div className="max-w-xl sm:pt-2 md:pt-4">
           <h1 className="min-h-[1.1em] font-keyword text-5xl leading-[1.05] tracking-[-0.01em] text-balance sm:text-6xl">
-            {entry?.keyword}
+            <a target="_blank" href={`https://wordnik.com/words/${entry?.keyword}`}>{entry?.keyword}</a>
           </h1>
           {builtFrom && <p className={`mt-4 text-lg leading-relaxed ${muted}`}>Made of {builtFrom}.</p>}
 
